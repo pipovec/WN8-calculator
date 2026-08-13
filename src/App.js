@@ -73,12 +73,6 @@ const App = () => {
                                     width: '100%',
                                     display: 'flex',
                                     flexDirection: 'column',
-                                    transition: 'none',
-                                    transform: 'none',
-                                    '&:hover': {
-                                        transform: 'none',
-                                        boxShadow: (theme) => theme.shadows[1], // zachováva rovnaký tieň
-                                    }
                                 }}
                             >
                                 <CardContent sx={{ flexGrow: 1 }}>
@@ -107,12 +101,7 @@ const App = () => {
                         <Grid size={12}>
                             <Card
                                 sx={{
-                                    transition: 'none',
-                                    transform: 'none',
-                                    '&:hover': {
-                                        transform: 'none',
-                                        boxShadow: (theme) => theme.shadows[1], // zachováva rovnaký tieň
-                                    }
+                                    width: '100%',
                                 }}
                             >
                                 <CardContent>
@@ -135,16 +124,7 @@ const App = () => {
 
                         {/* WN8 Result - Full Width */}
                         <Grid size={12}>
-                            <Card
-                                sx={{
-                                    transition: 'none',
-                                    transform: 'none',
-                                    '&:hover': {
-                                        transform: 'none',
-                                        boxShadow: (theme) => theme.shadows[1], // zachováva rovnaký tieň
-                                    }
-                                }}
-                            >
+                            <Card>
                                 <CardContent>
                                     <Result tank_id={tankId} />
                                 </CardContent>

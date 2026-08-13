@@ -7,7 +7,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Link from '@mui/material/Link';
 import TimelineIcon from '@mui/icons-material/Timeline';
 import LineChart from './Chart';
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 const History = ({ tankId }) => {
     const [loading, setLoading] = useState(false);
@@ -21,9 +21,9 @@ const History = ({ tankId }) => {
 
     const getHistoryData = useCallback(async () => {
         setLoading(true);
-        const date = moment().day(-14).format('YYYY-MM-DD');
+        const date = dayjs().subtract(14, 'day').format('YYYY-MM-DD');
         const urlApi = new URL(
-            `https://api2.fpcstat.cz/api/expected_tank_value_histories`
+            `${import.meta.env.VITE_API_URL_HISTORY}/api/expected_tank_value_histories`
         );
 
         const params = {

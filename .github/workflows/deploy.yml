@@ -30,6 +30,7 @@ jobs:
         run: npm run build
         env:
           VITE_API_URL: https://api3.fpcstat.cz
+          VITE_API_URL_HISTORY: https://api2.fpcstat.cz
 
   deploy:
     name: Deploy to Cloudflare Pages
@@ -52,6 +53,7 @@ jobs:
       - run: npm run build
         env:
           VITE_API_URL: https://api3.fpcstat.cz
+          VITE_API_URL_HISTORY: https://api2.fpcstat.cz
 
       - name: Deploy
         uses: cloudflare/wrangler-action@v3

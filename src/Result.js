@@ -22,6 +22,36 @@ import { wn8color } from 'wn8-color';
 
 const History = lazy(() => import('./components/History'));
 
+// Calculation helpers (pure functions)
+const safeRatio = (value) => (isNaN(value) ? 0.0 : parseFloat(value.toFixed(4)));
+
+const calcStep1 = (expValue, yValue) => safeRatio(yValue / expValue);
+
+const calcRDMGc = (expValue, yValue) => {
+    const rDMG = yValue / expValue;
+    return safeRatio(Math.max(0, (rDMG - 0.22) / (1 - 0.22)));
+};
+
+const calcRFRAGc = (expValue, yValue, rDMGc) => {
+    const rFRAG = yValue / expValue;
+    return safeRatio(Math.max(0, Math.min(rDMGc + 0.2, (rFRAG - 0.12) / (1 - 0.12))));
+};
+
+const calcRWINc = (expValue, yValue) => {
+    const rWIN = yValue / expValue;
+    return safeRatio(Math.max(0, (rWIN - 0.71) / (1 - 0.71)));
+};
+
+const calcRSPOTc = (expValue, yValue, rDMGc) => {
+    const rSPOT = yValue / expValue;
+    return safeRatio(Math.max(0, Math.min(rDMGc + 0.1, (rSPOT - 0.38) / (1 - 0.38))));
+};
+
+const calcRDEFc = (expValue, yValue, rDMGc) => {
+    const rDEF = yValue / expValue;
+    return safeRatio(Math.max(0, Math.min(rDMGc + 0.1, (rDEF - 0.1) / (1 - 0.1))));
+};
+
 const Result = ({ tank_id: rawTankId }) => {
     const tank_id = Number(rawTankId) || 0;
 
@@ -92,56 +122,21 @@ const Result = ({ tank_id: rawTankId }) => {
         setYWin(tankEtvData.expWinRate || 0);
     };
 
-    // Calculation helpers
-    const returnStep1 = (expValue, yValue) => {
-        const result = yValue / expValue;
-        return isNaN(result) ? 0.0 : parseFloat(result.toFixed(4));
-    };
-
-    const returnrDMGc = (expValue, yValue) => {
-        const rDMG = yValue / expValue;
-        const rDAMAGEc = Math.max(0, (rDMG - 0.22) / (1 - 0.22));
-        setRDMGc(isNaN(rDAMAGEc) ? 0.0 : parseFloat(rDAMAGEc.toFixed(4)));
-        return isNaN(rDAMAGEc) ? 0.0 : parseFloat(rDAMAGEc.toFixed(4));
-    };
-
-    const returnrFRAGc = (expValue, yValue, rDMGc) => {
-        const rFRAG = yValue / expValue;
-        let rFRAGc = Math.max(0, Math.min(rDMGc + 0.2, (rFRAG - 0.12) / (1 - 0.12)));
-        setRFragc(isNaN(rFRAGc) ? 0.0 : parseFloat(rFRAGc.toFixed(4)));
-        return isNaN(rFRAGc) ? 0.0 : parseFloat(rFRAGc.toFixed(4));
-    };
-
-    const returnrWINc = (expValue, yValue) => {
-        const rWIN = yValue / expValue;
-        let rWINc = Math.max(0, (rWIN - 0.71) / (1 - 0.71));
-        setRWinc(isNaN(rWINc) ? 0.0 : parseFloat(rWINc.toFixed(4)));
-        return isNaN(rWINc) ? 0.0 : parseFloat(rWINc.toFixed(4));
-    };
-
-    const returnrSPOTc = (expValue, yValue, rDMGc) => {
-        const rSPOT = yValue / expValue;
-        let rSPOTc = Math.max(0, Math.min(rDMGc + 0.1, (rSPOT - 0.38) / (1 - 0.38)));
-        setRSpotc(isNaN(rSPOTc) ? 0.0 : parseFloat(rSPOTc.toFixed(4)));
-        return isNaN(rSPOTc) ? 0.0 : parseFloat(rSPOTc.toFixed(4));
-    };
-
-    const returnrDEFc = (expValue, yValue, rDMGc) => {
-        const rDEF = yValue / expValue;
-        let rDEFc = Math.max(0, Math.min(rDMGc + 0.1, (rDEF - 0.1) / (1 - 0.1)));
-        setRDefc(isNaN(rDEFc) ? 0.0 : parseFloat(rDEFc.toFixed(4)));
-        return isNaN(rDEFc) ? 0.0 : parseFloat(rDEFc.toFixed(4));
-    };
-
     // Compute WN8 when inputs change
     useEffect(() => {
         if (!tankEtvData.expDamage) return;
 
-        const rDMGc = returnrDMGc(tankEtvData.expDamage, yDmg);
-        const rFragc = returnrFRAGc(tankEtvData.expFrag, yFrag, rDMGc);
-        const rWinc = returnrWINc(tankEtvData.expWinRate, yWin);
-        const rSpotc = returnrSPOTc(tankEtvData.expSpot, ySpot, rDMGc);
-        const rDefc = returnrDEFc(tankEtvData.expDef, yDef, rDMGc);
+        const rDMGc = calcRDMGc(tankEtvData.expDamage, yDmg);
+        const rFragc = calcRFRAGc(tankEtvData.expFrag, yFrag, rDMGc);
+        const rWinc = calcRWINc(tankEtvData.expWinRate, yWin);
+        const rSpotc = calcRSPOTc(tankEtvData.expSpot, ySpot, rDMGc);
+        const rDefc = calcRDEFc(tankEtvData.expDef, yDef, rDMGc);
+
+        setRDMGc(rDMGc);
+        setRFragc(rFragc);
+        setRWinc(rWinc);
+        setRSpotc(rSpotc);
+        setRDefc(rDefc);
 
         const wn8 =
             980 * rDMGc +
@@ -337,11 +332,11 @@ const Result = ({ tank_id: rawTankId }) => {
                         </TableHead>
                         <TableBody>
                             <TableRow>
-                                <TableCell>{returnStep1(tankEtvData.expFrag, yFrag)}</TableCell>
-                                <TableCell>{returnStep1(tankEtvData.expDamage, yDmg)}</TableCell>
-                                <TableCell>{returnStep1(tankEtvData.expSpot, ySpot)}</TableCell>
-                                <TableCell>{returnStep1(tankEtvData.expDef, yDef)}</TableCell>
-                                <TableCell>{returnStep1(tankEtvData.expWinRate, yWin)}</TableCell>
+                                <TableCell>{calcStep1(tankEtvData.expFrag, yFrag)}</TableCell>
+                                <TableCell>{calcStep1(tankEtvData.expDamage, yDmg)}</TableCell>
+                                <TableCell>{calcStep1(tankEtvData.expSpot, ySpot)}</TableCell>
+                                <TableCell>{calcStep1(tankEtvData.expDef, yDef)}</TableCell>
+                                <TableCell>{calcStep1(tankEtvData.expWinRate, yWin)}</TableCell>
                             </TableRow>
                         </TableBody>
 
