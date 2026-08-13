@@ -24,7 +24,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.7.0",
     "vite": "^7.3.0",
-    "wrangler": "^4.107.0"
+    "wrangler": "^4.122.0"
   },
   "scripts": {
     "dev": "vite",
